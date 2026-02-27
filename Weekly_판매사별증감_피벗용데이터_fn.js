@@ -1,4 +1,4 @@
-const { chromium } = require('playwright');
+const { firefox } = require('playwright');
 const XLSX = require('xlsx');
 const path = require('path');
 const fs = require('fs');
@@ -48,9 +48,8 @@ async function downloadWeeklySalesData() {
     console.log('='.repeat(70));
     console.log(`날짜: ${CONFIG.targetDate}\n`);
 
-    const browser = await chromium.launch({
-        headless: true,
-        args: ['--no-sandbox', '--disable-setuid-sandbox']
+    const browser = await firefox.launch({
+        headless: true
     });
 
     const context = await browser.newContext({ acceptDownloads: true });
