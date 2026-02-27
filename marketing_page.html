@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MIDAS MARKETING Platform - 업무 효율화 솔루션</title>
+    <title>MIDAS MARKETING Platform - 업무 플랫폼</title>
     <style>
         * {
             margin: 0;
@@ -13,52 +13,118 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            color: #1f2937;
             background: linear-gradient(to bottom right, #f8fafc, #dbeafe, #e0e7ff);
             min-height: 100vh;
         }
 
-        /* 네비게이션 */
-        .navbar {
+        /* 전체 레이아웃 */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 사이드바 */
+        .sidebar {
+            width: 250px;
             background: white;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            padding: 1rem 2rem;
-            position: sticky;
-            top: 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
             z-index: 100;
         }
 
-        .nav-content {
-            max-width: 1400px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .logo {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
         }
 
-        .logo {
+        .logo h1 {
             font-size: 1.5rem;
-            font-weight: 700;
             background: linear-gradient(to right, #4f46e5, #7c3aed);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
 
-        .nav-buttons button {
-            padding: 0.5rem 1.5rem;
+        .menu {
+            padding: 1rem 0;
+        }
+
+        .menu-item {
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #4b5563;
+        }
+
+        .menu-item:hover {
+            background: #f3f4f6;
+            border-left: 3px solid #4f46e5;
+        }
+
+        .menu-item.active {
+            background: #eef2ff;
+            border-left: 3px solid #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+
+        .menu-icon {
+            font-size: 1.5rem;
+        }
+
+        /* 메인 컨텐츠 */
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 2rem;
+        }
+
+        /* 헤더 */
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h2 {
+            font-size: 1.8rem;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .header-subtitle {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
             border: none;
             border-radius: 0.5rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
+            font-size: 0.9rem;
         }
 
         .btn-primary {
             background: linear-gradient(to right, #4f46e5, #7c3aed);
             color: white;
-            margin-left: 1rem;
         }
 
         .btn-primary:hover {
@@ -66,131 +132,211 @@
             box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
         }
 
-        /* 히어로 섹션 */
-        .hero {
-            padding: 6rem 2rem;
-            text-align: center;
-            background: linear-gradient(135deg, rgba(79, 70, 229, 0.05), rgba(124, 58, 237, 0.05));
-        }
-
-        .hero h1 {
-            font-size: 3.5rem;
-            font-weight: 800;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(to right, #4f46e5, #7c3aed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .hero p {
-            font-size: 1.25rem;
-            color: #6b7280;
-            max-width: 700px;
-            margin: 0 auto 2rem;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
-        .hero-buttons button {
-            padding: 1rem 2.5rem;
-            font-size: 1.1rem;
-            border: none;
-            border-radius: 0.75rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .btn-hero-primary {
-            background: linear-gradient(to right, #4f46e5, #7c3aed);
-            color: white;
-        }
-
-        .btn-hero-secondary {
+        .btn-secondary {
             background: white;
             color: #4f46e5;
             border: 2px solid #4f46e5;
         }
 
-        .btn-hero-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 30px rgba(79, 70, 229, 0.4);
-        }
-
-        .btn-hero-secondary:hover {
+        .btn-secondary:hover {
             background: #f5f3ff;
         }
 
-        /* 통계 섹션 */
-        .stats {
-            max-width: 1400px;
-            margin: -3rem auto 4rem;
-            padding: 0 2rem;
+        /* 통계 카드 */
+        .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
         }
 
         .stat-card {
             background: white;
-            padding: 2rem;
+            padding: 1.5rem;
             border-radius: 1rem;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
             transition: transform 0.3s;
         }
 
         .stat-card:hover {
             transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
         }
 
-        .stat-number {
-            font-size: 3rem;
-            font-weight: 800;
-            background: linear-gradient(to right, #4f46e5, #7c3aed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
         }
 
-        .stat-label {
+        .stat-title {
             color: #6b7280;
-            font-size: 1rem;
-            margin-top: 0.5rem;
+            font-size: 0.9rem;
         }
 
-        /* 기능 섹션 */
-        .features {
-            max-width: 1400px;
-            margin: 4rem auto;
-            padding: 0 2rem;
+        .stat-icon {
+            font-size: 1.5rem;
         }
 
-        .section-title {
-            text-align: center;
-            font-size: 2.5rem;
+        .stat-value {
+            font-size: 2rem;
             font-weight: 700;
-            margin-bottom: 3rem;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.85rem;
+            color: #10b981;
+        }
+
+        .stat-change.negative {
+            color: #ef4444;
+        }
+
+        /* 메인 그리드 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
             color: #1f2937;
         }
 
+        .card-action {
+            color: #4f46e5;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .card-action:hover {
+            text-decoration: underline;
+        }
+
+        /* 펀드 순자산 테이블 */
+        .fund-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .fund-table thead {
+            background: #f9fafb;
+        }
+
+        .fund-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+
+        .fund-table td {
+            padding: 1rem;
+            border-top: 1px solid #e5e7eb;
+            color: #4b5563;
+        }
+
+        .fund-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .fund-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .amount {
+            font-weight: 600;
+        }
+
+        .positive {
+            color: #10b981;
+        }
+
+        .negative {
+            color: #ef4444;
+        }
+
+        /* 빠른 기능 */
+        .quick-actions {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .action-item {
+            padding: 1.25rem;
+            background: linear-gradient(135deg, #f9fafb, #ffffff);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e5e7eb;
+        }
+
+        .action-item:hover {
+            border-color: #4f46e5;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(79, 70, 229, 0.1);
+        }
+
+        .action-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-icon {
+            font-size: 2rem;
+        }
+
+        .action-title {
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .action-desc {
+            color: #6b7280;
+            font-size: 0.85rem;
+        }
+
+        /* 주요 기능 그리드 */
         .features-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
         }
 
         .feature-card {
             background: white;
-            padding: 2.5rem;
+            padding: 2rem;
             border-radius: 1rem;
             border: 2px solid #e5e7eb;
+            cursor: pointer;
             transition: all 0.3s;
             position: relative;
             overflow: hidden;
@@ -224,367 +370,349 @@
         }
 
         .feature-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            color: #1f2937;
-        }
-
-        .feature-description {
-            color: #6b7280;
-            line-height: 1.8;
-        }
-
-        /* 특장점 섹션 */
-        .benefits {
-            background: white;
-            padding: 4rem 2rem;
-            margin: 4rem 0;
-        }
-
-        .benefits-container {
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        .benefits-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
-        }
-
-        .benefit-item {
-            text-align: center;
-            padding: 2rem;
-        }
-
-        .benefit-icon {
-            width: 80px;
-            height: 80px;
-            margin: 0 auto 1rem;
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2.5rem;
-        }
-
-        .benefit-title {
             font-size: 1.25rem;
             font-weight: 700;
             margin-bottom: 0.5rem;
+            color: #1f2937;
         }
 
-        .benefit-text {
+        .feature-desc {
             color: #6b7280;
+            line-height: 1.6;
         }
 
-        /* CTA 섹션 */
-        .cta {
-            max-width: 1200px;
-            margin: 4rem auto;
-            padding: 4rem 2rem;
-            background: linear-gradient(to right, #4f46e5, #7c3aed);
-            border-radius: 2rem;
+        /* 로딩 애니메이션 */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* 파일 업로드 영역 */
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 1rem;
+            padding: 3rem;
             text-align: center;
-            color: white;
-        }
-
-        .cta h2 {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .cta p {
-            font-size: 1.25rem;
-            margin-bottom: 2rem;
-            opacity: 0.9;
-        }
-
-        .cta button {
-            padding: 1rem 3rem;
-            font-size: 1.1rem;
-            background: white;
-            color: #4f46e5;
-            border: none;
-            border-radius: 0.75rem;
-            font-weight: 700;
             cursor: pointer;
             transition: all 0.3s;
         }
 
-        .cta button:hover {
-            transform: scale(1.05);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        .upload-zone:hover {
+            border-color: #4f46e5;
+            background: #f5f3ff;
         }
 
-        /* 푸터 */
-        footer {
-            background: #1f2937;
-            color: white;
-            padding: 3rem 2rem 2rem;
-            margin-top: 4rem;
-        }
-
-        .footer-content {
-            max-width: 1400px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .footer-section h3 {
+        .upload-icon {
+            font-size: 3rem;
+            color: #94a3b8;
             margin-bottom: 1rem;
         }
 
-        .footer-section ul {
-            list-style: none;
-        }
-
-        .footer-section ul li {
-            margin-bottom: 0.5rem;
-            color: #9ca3af;
-            cursor: pointer;
-        }
-
-        .footer-section ul li:hover {
-            color: white;
-        }
-
-        .footer-bottom {
-            text-align: center;
-            padding-top: 2rem;
-            border-top: 1px solid #374151;
-            color: #9ca3af;
-        }
-
         /* 반응형 */
-        @media (max-width: 768px) {
-            .hero h1 {
-                font-size: 2.5rem;
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
             }
 
-            .stats {
-                margin-top: 2rem;
+            .main-content {
+                margin-left: 0;
             }
 
-            .features-grid,
-            .benefits-grid {
+            .dashboard-grid {
                 grid-template-columns: 1fr;
             }
         }
 
-        /* 애니메이션 */
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
             }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
 
-        .animate-in {
-            animation: fadeInUp 0.8s ease-out;
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- 네비게이션 -->
-    <nav class="navbar">
-        <div class="nav-content">
-            <div class="logo">MIDAS MARKETING</div>
-            <div class="nav-buttons">
-                <button class="btn-primary">시작하기</button>
+    <div class="container">
+        <!-- 사이드바 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <h1>MIDAS MARKETING</h1>
             </div>
-        </div>
-    </nav>
-
-    <!-- 히어로 섹션 -->
-    <section class="hero animate-in">
-        <h1>마케팅 업무를 더 스마트하게</h1>
-        <p>MIDAS MARKETING Platform은 마케팅 팀의 생산성을 극대화하는 올인원 업무 효율화 솔루션입니다.</p>
-        <div class="hero-buttons">
-            <button class="btn-hero-primary">무료 체험 시작</button>
-            <button class="btn-hero-secondary">더 알아보기</button>
-        </div>
-    </section>
-
-    <!-- 통계 섹션 -->
-    <section class="stats">
-        <div class="stat-card">
-            <div class="stat-number">300%</div>
-            <div class="stat-label">업무 효율 향상</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">10,000+</div>
-            <div class="stat-label">활성 사용자</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">99.9%</div>
-            <div class="stat-label">시스템 가동률</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">24/7</div>
-            <div class="stat-label">고객 지원</div>
-        </div>
-    </section>
-
-    <!-- 주요 기능 섹션 -->
-    <section class="features">
-        <h2 class="section-title">핵심 기능</h2>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">📊</div>
-                <h3 class="feature-title">실시간 대시보드</h3>
-                <p class="feature-description">모든 마케팅 지표를 한눈에 확인하고, 실시간으로 캠페인 성과를 모니터링하세요.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🤖</div>
-                <h3 class="feature-title">AI 기반 분석</h3>
-                <p class="feature-description">인공지능이 데이터를 분석하여 최적의 마케팅 전략을 자동으로 제안합니다.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">📅</div>
-                <h3 class="feature-title">캠페인 관리</h3>
-                <p class="feature-description">여러 채널의 캠페인을 하나의 플랫폼에서 통합 관리하고 스케줄링하세요.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">💬</div>
-                <h3 class="feature-title">팀 협업</h3>
-                <p class="feature-description">실시간 채팅, 파일 공유, 코멘트 기능으로 팀 협업을 강화하세요.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">📈</div>
-                <h3 class="feature-title">성과 리포팅</h3>
-                <p class="feature-description">자동 생성되는 리포트로 경영진에게 마케팅 성과를 효과적으로 전달하세요.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🔗</div>
-                <h3 class="feature-title">통합 연동</h3>
-                <p class="feature-description">Google Analytics, Facebook Ads, 카카오 등 주요 플랫폼과 원클릭 연동.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- 특장점 섹션 -->
-    <section class="benefits">
-        <div class="benefits-container">
-            <h2 class="section-title">왜 MIDAS MARKETING을 선택해야 할까요?</h2>
-            <div class="benefits-grid">
-                <div class="benefit-item">
-                    <div class="benefit-icon">⚡</div>
-                    <h3 class="benefit-title">빠른 구축</h3>
-                    <p class="benefit-text">5분 만에 설정 완료, 즉시 사용 가능</p>
+            <nav class="menu">
+                <div class="menu-item active">
+                    <span class="menu-icon">🏠</span>
+                    <span>대시보드</span>
                 </div>
-                <div class="benefit-item">
-                    <div class="benefit-icon">🎯</div>
-                    <h3 class="benefit-title">정확한 타겟팅</h3>
-                    <p class="benefit-text">AI 기반 고객 세분화 및 타겟팅</p>
+                <div class="menu-item">
+                    <span class="menu-icon">💰</span>
+                    <span>순자산 조회</span>
                 </div>
-                <div class="benefit-item">
-                    <div class="benefit-icon">💰</div>
-                    <h3 class="benefit-title">비용 절감</h3>
-                    <p class="benefit-text">마케팅 비용 최대 40% 절감</p>
+                <div class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span>리포트 생성</span>
                 </div>
-                <div class="benefit-item">
-                    <div class="benefit-icon">🔒</div>
-                    <h3 class="benefit-title">보안 강화</h3>
-                    <p class="benefit-text">엔터프라이즈급 보안 시스템</p>
+                <div class="menu-item">
+                    <span class="menu-icon">📁</span>
+                    <span>파일 관리</span>
                 </div>
-            </div>
-        </div>
-    </section>
+                <div class="menu-item">
+                    <span class="menu-icon">📅</span>
+                    <span>일정 관리</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-icon">🤖</span>
+                    <span>AI 분석</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-icon">⚙️</span>
+                    <span>설정</span>
+                </div>
+            </nav>
+        </aside>
 
-    <!-- CTA 섹션 -->
-    <section class="cta">
-        <h2>지금 바로 시작하세요</h2>
-        <p>14일 무료 체험, 신용카드 등록 불필요</p>
-        <button>무료로 시작하기 →</button>
-    </section>
+        <!-- 메인 컨텐츠 -->
+        <main class="main-content">
+            <!-- 헤더 -->
+            <header class="header">
+                <div class="header-title">
+                    <h2>대시보드</h2>
+                    <p class="header-subtitle">2026년 2월 27일 목요일</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="refreshData()">🔄 새로고침</button>
+                    <button class="btn btn-primary" onclick="generateReport()">📝 리포트 생성</button>
+                </div>
+            </header>
 
-    <!-- 푸터 -->
-    <footer>
-        <div class="footer-content">
-            <div class="footer-section">
-                <h3>제품</h3>
-                <ul>
-                    <li>기능</li>
-                    <li>가격</li>
-                    <li>고객 사례</li>
-                    <li>통합</li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h3>회사</h3>
-                <ul>
-                    <li>회사 소개</li>
-                    <li>블로그</li>
-                    <li>채용</li>
-                    <li>문의</li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h3>지원</h3>
-                <ul>
-                    <li>헬프 센터</li>
-                    <li>개발자 문서</li>
-                    <li>API</li>
-                    <li>상태</li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h3>법적 고지</h3>
-                <ul>
-                    <li>개인정보처리방침</li>
-                    <li>이용약관</li>
-                    <li>쿠키 정책</li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 MIDAS MARKETING Platform. All rights reserved.</p>
-        </div>
-    </footer>
+            <!-- 통계 카드 -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">총 순자산</span>
+                        <span class="stat-icon">💰</span>
+                    </div>
+                    <div class="stat-value" id="totalAssets">-</div>
+                    <div class="stat-change positive">+12.5% 전일 대비</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">관리 펀드 수</span>
+                        <span class="stat-icon">📊</span>
+                    </div>
+                    <div class="stat-value" id="fundCount">-</div>
+                    <div class="stat-change positive">+3 신규</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">오늘 업데이트</span>
+                        <span class="stat-icon">🔄</span>
+                    </div>
+                    <div class="stat-value" id="updateCount">-</div>
+                    <div class="stat-change">실시간 반영</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">대기 중인 작업</span>
+                        <span class="stat-icon">⏰</span>
+                    </div>
+                    <div class="stat-value" id="pendingTasks">-</div>
+                    <div class="stat-change">긴급 2건</div>
+                </div>
+            </section>
+
+            <!-- 메인 그리드 -->
+            <section class="dashboard-grid">
+                <!-- 펀드 순자산 테이블 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">펀드 순자산 현황</h3>
+                        <span class="card-action" onclick="loadFundData()">전체 보기 →</span>
+                    </div>
+                    <div id="fundTableContainer" class="loading">
+                        <table class="fund-table">
+                            <thead>
+                                <tr>
+                                    <th>펀드명</th>
+                                    <th>순자산 (억원)</th>
+                                    <th>전일대비</th>
+                                    <th>상태</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fundTableBody">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 3rem; color: #9ca3af;">
+                                        데이터를 불러오는 중...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 빠른 기능 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">빠른 작업</h3>
+                    </div>
+                    <div class="quick-actions">
+                        <div class="action-item" onclick="openFileUpload()">
+                            <div class="action-header">
+                                <span class="action-icon">📤</span>
+                                <span class="action-title">파일 업로드</span>
+                            </div>
+                            <p class="action-desc">마케팅 자료 및 문서 업로드</p>
+                        </div>
+                        <div class="action-item" onclick="openCalendar()">
+                            <div class="action-header">
+                                <span class="action-icon">📅</span>
+                                <span class="action-title">일정 추가</span>
+                            </div>
+                            <p class="action-desc">캠페인 일정 및 마감일 관리</p>
+                        </div>
+                        <div class="action-item" onclick="generateReport()">
+                            <div class="action-header">
+                                <span class="action-icon">📊</span>
+                                <span class="action-title">리포트 생성</span>
+                            </div>
+                            <p class="action-desc">주간/월간 성과 리포트 자동 생성</p>
+                        </div>
+                        <div class="action-item" onclick="openKOFIA()">
+                            <div class="action-header">
+                                <span class="action-icon">🔍</span>
+                                <span class="action-title">협회 조회</span>
+                            </div>
+                            <p class="action-desc">금융투자협회 데이터 크롤링</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 주요 기능 -->
+            <section>
+                <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: #1f2937;">주요 기능</h3>
+                <div class="features-grid">
+                    <div class="feature-card" onclick="openKOFIA()">
+                        <div class="feature-icon">💰</div>
+                        <h4 class="feature-title">순자산 조회</h4>
+                        <p class="feature-desc">금융투자협회에서 실시간으로 펀드 순자산 정보를 크롤링하여 최신 데이터를 제공합니다.</p>
+                    </div>
+                    <div class="feature-card" onclick="generateReport()">
+                        <div class="feature-icon">📊</div>
+                        <h4 class="feature-title">리포트 생성</h4>
+                        <p class="feature-desc">주간/월간 성과 리포트를 자동으로 생성하고 다운로드할 수 있습니다.</p>
+                    </div>
+                    <div class="feature-card" onclick="openFileUpload()">
+                        <div class="feature-icon">📁</div>
+                        <h4 class="feature-title">파일 관리</h4>
+                        <p class="feature-desc">마케팅 자료, 문서, 이미지 등을 업로드하고 팀원들과 공유하세요.</p>
+                    </div>
+                    <div class="feature-card" onclick="openCalendar()">
+                        <div class="feature-icon">📅</div>
+                        <h4 class="feature-title">일정 관리</h4>
+                        <p class="feature-desc">캠페인 일정, 마감일, 중요한 이벤트를 캘린더로 관리합니다.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🤖</div>
+                        <h4 class="feature-title">AI 분석</h4>
+                        <p class="feature-desc">AI가 데이터를 분석하여 인사이트와 개선 방안을 제안합니다.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📈</div>
+                        <h4 class="feature-title">성과 추적</h4>
+                        <p class="feature-desc">KPI, ROI, 전환율 등 주요 지표를 실시간으로 모니터링합니다.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
 
     <script>
-        // 스크롤 애니메이션
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
+        // 샘플 데이터
+        const sampleFunds = [
+            { name: 'MIDAS 글로벌 성장펀드', assets: 1250, change: 12.5, status: '정상' },
+            { name: 'MIDAS 배당 안정펀드', assets: 890, change: 5.2, status: '정상' },
+            { name: 'MIDAS 신흥시장 펀드', assets: 650, change: -2.3, status: '주의' },
+            { name: 'MIDAS 테크 혁신펀드', assets: 1450, change: 18.7, status: '정상' },
+            { name: 'MIDAS 채권 안정펀드', assets: 2100, change: 3.1, status: '정상' }
+        ];
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.animation = 'fadeInUp 0.8s ease-out';
-                    entry.target.style.opacity = '1';
-                }
-            });
-        }, observerOptions);
-
-        // 애니메이션 적용할 요소들
-        document.querySelectorAll('.stat-card, .feature-card, .benefit-item').forEach(el => {
-            el.style.opacity = '0';
-            observer.observe(el);
+        // 페이지 로드 시 데이터 표시
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                loadFundData();
+                updateStats();
+            }, 1000);
         });
 
-        // 부드러운 스크롤
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth'
-                    });
-                }
+        // 펀드 데이터 로드
+        function loadFundData() {
+            const tbody = document.getElementById('fundTableBody');
+            tbody.innerHTML = sampleFunds.map(fund => `
+                <tr>
+                    <td class="fund-name">${fund.name}</td>
+                    <td class="amount">${fund.assets.toLocaleString()}</td>
+                    <td class="${fund.change >= 0 ? 'positive' : 'negative'}">
+                        ${fund.change >= 0 ? '+' : ''}${fund.change}%
+                    </td>
+                    <td>${fund.status}</td>
+                </tr>
+            `).join('');
+            document.getElementById('fundTableContainer').classList.remove('loading');
+        }
+
+        // 통계 업데이트
+        function updateStats() {
+            const totalAssets = sampleFunds.reduce((sum, fund) => sum + fund.assets, 0);
+            document.getElementById('totalAssets').textContent = totalAssets.toLocaleString() + '억원';
+            document.getElementById('fundCount').textContent = sampleFunds.length + '개';
+            document.getElementById('updateCount').textContent = sampleFunds.length + '건';
+            document.getElementById('pendingTasks').textContent = '5건';
+        }
+
+        // 데이터 새로고침
+        function refreshData() {
+            document.getElementById('fundTableContainer').classList.add('loading');
+            setTimeout(() => {
+                loadFundData();
+                updateStats();
+                alert('✅ 데이터가 업데이트되었습니다!');
+            }, 1000);
+        }
+
+        // 리포트 생성
+        function generateReport() {
+            alert('📊 리포트 생성 기능을 개발 중입니다.\n\n주간/월간 성과 리포트를 자동으로 생성합니다.');
+        }
+
+        // 파일 업로드
+        function openFileUpload() {
+            alert('📁 파일 업로드 기능을 개발 중입니다.\n\n마케팅 자료와 문서를 업로드하고 관리할 수 있습니다.');
+        }
+
+        // 캘린더
+        function openCalendar() {
+            alert('📅 일정 관리 기능을 개발 중입니다.\n\n캠페인 일정과 마감일을 캘린더로 관리합니다.');
+        }
+
+        // 금융투자협회 조회
+        function openKOFIA() {
+            alert('🔍 금융투자협회 크롤링 기능을 개발 중입니다.\n\n실시간으로 펀드 순자산 정보를 조회합니다.');
+        }
+
+        // 메뉴 클릭 이벤트
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
             });
         });
     </script>
