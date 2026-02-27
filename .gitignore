@@ -1,0 +1,40 @@
+# Node
+node_modules/
+package-lock.json
+.npm/
+*.log
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+
+# System files
+.cache/
+.config/
+.dotnet/
+.local/
+.vscode-server/
+.bash_history
+.bash_logout
+.bashrc
+.profile
+.sudo_as_admin_successful
+.motd_shown
+.npmrc
+
+# Claude
+.claude.json
+.claude.json.backup
+.claude/
+
+# Data files
+*.csv
+*.xls
+*.xlsx
+ipo_page_source.html
+get-pip.py

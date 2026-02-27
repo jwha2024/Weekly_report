@@ -1,0 +1,21 @@
+{
+  "name": "jwha",
+  "version": "1.0.0",
+  "description": "한국 금융투자협회(KOFIA) 펀드 통계 페이지에서 데이터를 자동으로 수집하는 스크립트입니다.",
+  "main": "회사별설정규모_다운로드.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.5",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "iconv-lite": "^0.7.2",
+    "playwright": "^1.58.2",
+    "xlsx": "^0.18.5"
+  }
+}

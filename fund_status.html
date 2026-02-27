@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>펀드 설정/해지 현황 분석</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .table-container {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // 통계 카드 컴포넌트
+        function StatCard({ title, value, icon, color }) {
+            const colorClasses = {
+                blue: 'from-blue-500 to-blue-600',
+                green: 'from-green-500 to-green-600',
+                purple: 'from-purple-500 to-purple-600',
+                orange: 'from-orange-500 to-orange-600',
+                red: 'from-red-500 to-red-600'
+            };
+
+            return (
+                <div className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-all border border-gray-100">
+                    <div className="flex items-start justify-between mb-4">
+                        <div className={`w-12 h-12 bg-gradient-to-br ${colorClasses[color]} rounded-lg flex items-center justify-center text-white text-2xl shadow-md`}>
+                            {icon}
+                        </div>
+                    </div>
+                    <p className="text-gray-600 text-sm font-medium mb-1">{title}</p>
+                    <p className="text-3xl font-bold text-gray-900">{value}</p>
+                </div>
+            );
+        }
+
+        // 메인 앱
+        function App() {
+            const [data, setData] = useState([]);
+            const [filteredData, setFilteredData] = useState([]);
+            const [minAmount, setMinAmount] = useState('');
+            const [searchTerm, setSearchTerm] = useState('');
+            const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
+            const [fileName, setFileName] = useState('');
+
+            // 파일 업로드 핸들러
+            const handleFileUpload = (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                setFileName(file.name);
+                const reader = new FileReader();
+
+                reader.onload = (e) => {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const sheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[sheetName];
+                        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+
+                        setData(jsonData);
+                        setFilteredData(jsonData);
+                        console.log('업로드된 데이터:', jsonData);
+                    } catch (error) {
+                        alert('파일을 읽는 중 오류가 발생했습니다: ' + error.message);
+                    }
+                };
+
+                reader.readAsArrayBuffer(file);
+            };
+
+            // 금액 필터링
+            const handleFilterByAmount = () => {
+                if (!minAmount || isNaN(minAmount)) {
+                    setFilteredData(data);
+                    return;
+                }
+
+                const min = parseFloat(minAmount);
+                const filtered = data.filter(row => {
+                    // 금액 관련 컬럼들을 확인 (설정액, 해지액, 순자산 등)
+                    const amounts = Object.entries(row)
+                        .filter(([key]) => key.includes('설정') || key.includes('해지') || key.includes('순자산') || key.includes('금액'))
+                        .map(([_, value]) => {
+                            // 문자열에서 숫자 추출 (쉼표 제거)
+                            const numStr = String(value).replace(/,/g, '');
+                            return parseFloat(numStr) || 0;
+                        });
+
+                    return amounts.some(amount => amount >= min);
+                });
+
+                setFilteredData(filtered);
+            };
+
+            // 검색 기능
+            const handleSearch = (term) => {
+                setSearchTerm(term);
+                if (!term) {
+                    handleFilterByAmount();
+                    return;
+                }
+
+                const searched = (minAmount ? filteredData : data).filter(row =>
+                    Object.values(row).some(value =>
+                        String(value).toLowerCase().includes(term.toLowerCase())
+                    )
+                );
+                setFilteredData(searched);
+            };
+
+            // 정렬 기능
+            const handleSort = (key) => {
+                let direction = 'asc';
+                if (sortConfig.key === key && sortConfig.direction === 'asc') {
+                    direction = 'desc';
+                }
+
+                const sorted = [...filteredData].sort((a, b) => {
+                    let aVal = a[key];
+                    let bVal = b[key];
+
+                    // 숫자 문자열인 경우 숫자로 변환
+                    if (typeof aVal === 'string' && !isNaN(aVal.replace(/,/g, ''))) {
+                        aVal = parseFloat(aVal.replace(/,/g, '')) || 0;
+                        bVal = parseFloat(String(bVal).replace(/,/g, '')) || 0;
+                    }
+
+                    if (aVal < bVal) return direction === 'asc' ? -1 : 1;
+                    if (aVal > bVal) return direction === 'asc' ? 1 : -1;
+                    return 0;
+                });
+
+                setFilteredData(sorted);
+                setSortConfig({ key, direction });
+            };
+
+            // 통계 계산
+            const stats = useMemo(() => {
+                if (filteredData.length === 0) {
+                    return {
+                        totalFunds: 0,
+                        avgAmount: '0',
+                        maxAmount: '0',
+                        minAmount: '0'
+                    };
+                }
+
+                // 모든 금액 컬럼 찾기
+                const amountColumns = Object.keys(filteredData[0]).filter(key =>
+                    key.includes('설정') || key.includes('해지') || key.includes('순자산') || key.includes('금액')
+                );
+
+                const amounts = filteredData.flatMap(row =>
+                    amountColumns.map(col => {
+                        const val = String(row[col]).replace(/,/g, '');
+                        return parseFloat(val) || 0;
+                    })
+                ).filter(val => val > 0);
+
+                const total = amounts.reduce((sum, val) => sum + val, 0);
+                const avg = amounts.length > 0 ? total / amounts.length : 0;
+                const max = amounts.length > 0 ? Math.max(...amounts) : 0;
+                const min = amounts.length > 0 ? Math.min(...amounts) : 0;
+
+                return {
+                    totalFunds: filteredData.length,
+                    avgAmount: avg.toLocaleString('ko-KR', { maximumFractionDigits: 0 }),
+                    maxAmount: max.toLocaleString('ko-KR', { maximumFractionDigits: 0 }),
+                    minAmount: min.toLocaleString('ko-KR', { maximumFractionDigits: 0 })
+                };
+            }, [filteredData]);
+
+            // 데이터 초기화
+            const handleReset = () => {
+                setFilteredData(data);
+                setMinAmount('');
+                setSearchTerm('');
+                setSortConfig({ key: null, direction: 'asc' });
+            };
+
+            // CSV 다운로드
+            const handleDownloadCSV = () => {
+                if (filteredData.length === 0) {
+                    alert('다운로드할 데이터가 없습니다.');
+                    return;
+                }
+
+                const ws = XLSX.utils.json_to_sheet(filteredData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+                XLSX.writeFile(wb, `펀드_설정해지_현황_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            };
+
+            const columns = data.length > 0 ? Object.keys(data[0]) : [];
+
+            return (
+                <div className="min-h-screen">
+                    {/* 헤더 */}
+                    <header className="bg-white shadow-md sticky top-0 z-50">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex justify-between items-center py-4">
+                                <div className="flex items-center gap-4">
+                                    <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-yellow-600 rounded-lg flex items-center justify-center text-white font-bold text-xl shadow-md">
+                                        M
+                                    </div>
+                                    <div>
+                                        <h1 className="text-xl font-black text-gray-900">펀드 설정/해지 현황 분석</h1>
+                                        <p className="text-xs text-gray-500">Fund Creation & Redemption Status</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <a
+                                        href="/dashboard.html"
+                                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm"
+                                    >
+                                        대시보드로 이동
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* 메인 콘텐츠 */}
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                        {/* 파일 업로드 섹션 */}
+                        <section className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 mb-8">
+                            <h2 className="text-xl font-bold text-gray-800 mb-4">데이터 업로드</h2>
+                            <div className="flex items-center gap-4">
+                                <label className="flex-1 flex items-center justify-center px-6 py-8 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 transition-colors bg-gray-50">
+                                    <div className="text-center">
+                                        <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                        </svg>
+                                        <p className="mt-2 text-sm text-gray-600">
+                                            <span className="font-semibold text-blue-600">파일 선택</span> 또는 드래그 앤 드롭
+                                        </p>
+                                        <p className="mt-1 text-xs text-gray-500">CSV 또는 Excel 파일 (최대 10MB)</p>
+                                        {fileName && (
+                                            <p className="mt-2 text-sm font-semibold text-green-600">업로드됨: {fileName}</p>
+                                        )}
+                                    </div>
+                                    <input
+                                        type="file"
+                                        accept=".csv,.xlsx,.xls"
+                                        onChange={handleFileUpload}
+                                        className="hidden"
+                                    />
+                                </label>
+                            </div>
+                        </section>
+
+                        {data.length > 0 && (
+                            <>
+                                {/* 통계 섹션 */}
+                                <section className="mb-8">
+                                    <h2 className="text-2xl font-black text-gray-900 mb-4">요약 통계</h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                        <StatCard
+                                            title="총 펀드 수"
+                                            value={stats.totalFunds.toLocaleString()}
+                                            icon="📊"
+                                            color="blue"
+                                        />
+                                        <StatCard
+                                            title="평균 금액"
+                                            value={`${stats.avgAmount}원`}
+                                            icon="💰"
+                                            color="green"
+                                        />
+                                        <StatCard
+                                            title="최대 금액"
+                                            value={`${stats.maxAmount}원`}
+                                            icon="📈"
+                                            color="purple"
+                                        />
+                                        <StatCard
+                                            title="최소 금액"
+                                            value={`${stats.minAmount}원`}
+                                            icon="📉"
+                                            color="orange"
+                                        />
+                                    </div>
+                                </section>
+
+                                {/* 필터링 및 검색 섹션 */}
+                                <section className="bg-white p-6 rounded-xl shadow-lg border border-gray-100 mb-8">
+                                    <h2 className="text-xl font-bold text-gray-800 mb-4">데이터 필터링</h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                                최소 금액 (원)
+                                            </label>
+                                            <div className="flex gap-2">
+                                                <input
+                                                    type="number"
+                                                    value={minAmount}
+                                                    onChange={(e) => setMinAmount(e.target.value)}
+                                                    placeholder="예: 1000000"
+                                                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                                />
+                                                <button
+                                                    onClick={handleFilterByAmount}
+                                                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                                                >
+                                                    필터
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                                검색
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={searchTerm}
+                                                onChange={(e) => handleSearch(e.target.value)}
+                                                placeholder="펀드명, 코드 등 검색..."
+                                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+                                            />
+                                        </div>
+                                        <div className="flex items-end gap-2">
+                                            <button
+                                                onClick={handleReset}
+                                                className="flex-1 px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+                                            >
+                                                초기화
+                                            </button>
+                                            <button
+                                                onClick={handleDownloadCSV}
+                                                className="flex-1 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+                                            >
+                                                Excel 다운로드
+                                            </button>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* 데이터 테이블 */}
+                                <section className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                                    <div className="p-6 border-b border-gray-200">
+                                        <h2 className="text-xl font-bold text-gray-800">
+                                            펀드 데이터 ({filteredData.length}건)
+                                        </h2>
+                                    </div>
+                                    <div className="table-container">
+                                        <table className="min-w-full divide-y divide-gray-200">
+                                            <thead className="bg-gray-50 sticky top-0">
+                                                <tr>
+                                                    {columns.map((col, index) => (
+                                                        <th
+                                                            key={index}
+                                                            onClick={() => handleSort(col)}
+                                                            className="px-6 py-3 text-left text-xs font-bold text-gray-700 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
+                                                        >
+                                                            <div className="flex items-center gap-2">
+                                                                {col}
+                                                                {sortConfig.key === col && (
+                                                                    <span>
+                                                                        {sortConfig.direction === 'asc' ? '↑' : '↓'}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </th>
+                                                    ))}
+                                                </tr>
+                                            </thead>
+                                            <tbody className="bg-white divide-y divide-gray-200">
+                                                {filteredData.map((row, rowIndex) => (
+                                                    <tr key={rowIndex} className="hover:bg-blue-50 transition-colors">
+                                                        {columns.map((col, colIndex) => (
+                                                            <td
+                                                                key={colIndex}
+                                                                className="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+                                                            >
+                                                                {row[col]}
+                                                            </td>
+                                                        ))}
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </section>
+                            </>
+                        )}
+
+                        {data.length === 0 && (
+                            <div className="bg-white p-12 rounded-xl shadow-lg border border-gray-100 text-center">
+                                <svg className="mx-auto h-24 w-24 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <h3 className="text-xl font-bold text-gray-800 mb-2">데이터가 없습니다</h3>
+                                <p className="text-gray-600">CSV 또는 Excel 파일을 업로드하여 시작하세요</p>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* 푸터 */}
+                    <footer className="bg-white border-t border-gray-200 mt-16">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                            <div className="flex justify-between items-center">
+                                <p className="text-gray-500 text-sm">
+                                    © 2025 Midas International Asset Management. All rights reserved.
+                                </p>
+                                <div className="flex gap-4 text-sm text-gray-500">
+                                    <a href="#" className="hover:text-blue-600">개인정보처리방침</a>
+                                    <a href="#" className="hover:text-blue-600">이용약관</a>
+                                    <a href="#" className="hover:text-blue-600">고객센터</a>
+                                </div>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

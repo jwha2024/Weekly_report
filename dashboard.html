@@ -281,8 +281,8 @@
             const marketingData = {
                 labels: ['1월', '2월', '3월', '4월', '5월', '6월'],
                 datasets: [{
-                    label: '리드 수',
-                    data: [320, 450, 380, 520, 600, 750],
+                    label: 'AUM 규모 (억원)',
+                    data: [5200, 5680, 6150, 6420, 6780, 7150],
                     borderColor: 'rgb(59, 130, 246)',
                     backgroundColor: 'rgba(59, 130, 246, 0.1)',
                     tension: 0.4,
@@ -290,17 +290,52 @@
                 }]
             };
 
+            const indexPerformanceData = {
+                labels: ['1월', '2월', '3월', '4월', '5월', '6월'],
+                datasets: [
+                    {
+                        label: 'KOSPI',
+                        data: [2.1, 5.3, 7.8, 9.2, 11.5, 12.8],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'KOSDAQ',
+                        data: [-1.2, 0.5, -0.8, -2.1, -2.8, -3.5],
+                        borderColor: 'rgb(16, 185, 129)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'S&P 500',
+                        data: [3.5, 7.2, 10.8, 13.5, 16.2, 18.4],
+                        borderColor: 'rgb(139, 92, 246)',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'NASDAQ',
+                        data: [4.8, 9.5, 14.2, 18.3, 21.8, 24.7],
+                        borderColor: 'rgb(251, 146, 60)',
+                        backgroundColor: 'rgba(251, 146, 60, 0.1)',
+                        tension: 0.4
+                    }
+                ]
+            };
+
             const channelData = {
-                labels: ['검색광고', '디스플레이', '소셜미디어', '유튜브', '블로그'],
+                labels: ['주식', '채권', '주식혼합', '채권혼합', '재간접', '혼합자산'],
                 datasets: [{
-                    label: '채널별 리드',
-                    data: [280, 150, 220, 180, 120],
+                    label: '펀드 유형별 AUM',
+                    data: [2800, 1850, 1200, 950, 680, 520],
                     backgroundColor: [
                         'rgba(59, 130, 246, 0.8)',
                         'rgba(16, 185, 129, 0.8)',
                         'rgba(139, 92, 246, 0.8)',
                         'rgba(239, 68, 68, 0.8)',
-                        'rgba(251, 146, 60, 0.8)'
+                        'rgba(251, 146, 60, 0.8)',
+                        'rgba(236, 72, 153, 0.8)'
                     ]
                 }]
             };
@@ -376,56 +411,66 @@
                             <div className="space-y-8">
                                 {/* KPI 섹션 */}
                                 <section>
-                                    <h2 className="text-2xl font-black text-gray-900 mb-4">핵심 성과 지표</h2>
+                                    <h2 className="text-2xl font-black text-gray-900 mb-4">국내외 주요 지수</h2>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                                         <KPICard
-                                            title="월간 리드"
-                                            value="750"
-                                            change={25.3}
-                                            icon="🎯"
+                                            title="KOSPI"
+                                            value="2,547.82"
+                                            change={1.24}
+                                            icon="🇰🇷"
                                             color="blue"
-                                            subtitle="목표 대비 115%"
+                                            subtitle="YTD: +12.8%"
                                         />
                                         <KPICard
-                                            title="캠페인 ROI"
-                                            value="3.8x"
-                                            change={12.5}
-                                            icon="💰"
+                                            title="KOSDAQ"
+                                            value="748.35"
+                                            change={-0.68}
+                                            icon="📊"
                                             color="green"
-                                            subtitle="전월 대비"
+                                            subtitle="YTD: -3.5%"
                                         />
                                         <KPICard
-                                            title="웹 방문자"
-                                            value="45.2K"
-                                            change={18.7}
-                                            icon="👥"
+                                            title="S&P 500"
+                                            value="4,783.45"
+                                            change={0.92}
+                                            icon="🇺🇸"
                                             color="purple"
-                                            subtitle="월간 순방문자"
+                                            subtitle="YTD: +18.4%"
                                         />
                                         <KPICard
-                                            title="전환율"
-                                            value="2.8%"
-                                            change={-3.2}
-                                            icon="📈"
+                                            title="NASDAQ"
+                                            value="15,043.97"
+                                            change={1.35}
+                                            icon="💻"
                                             color="orange"
-                                            subtitle="리드 전환율"
+                                            subtitle="YTD: +24.7%"
                                         />
                                     </div>
                                 </section>
 
+                                {/* 지수 YTD 수익률 차트 */}
+                                <section>
+                                    <h2 className="text-2xl font-black text-gray-900 mb-4">주요 지수 YTD 수익률 추이</h2>
+                                    <ChartComponent
+                                        type="line"
+                                        data={indexPerformanceData}
+                                        title="주요 지수 연초 대비 수익률 (%)"
+                                    />
+                                </section>
+
                                 {/* 차트 섹션 */}
                                 <section>
-                                    <h2 className="text-2xl font-black text-gray-900 mb-4">마케팅 분석</h2>
+                                    <h2 className="text-2xl font-black text-gray-900 mb-4">운용 현황</h2>
                                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                                         <ChartComponent
                                             type="line"
                                             data={marketingData}
-                                            title="월별 리드 추이"
+                                            title="AUM 규모 추이"
                                         />
                                         <ChartComponent
                                             type="doughnut"
                                             data={channelData}
-                                            title="채널별 리드 분포"
+                                            title="펀드 유형별 AUM 분포"
                                         />
                                     </div>
                                 </section>

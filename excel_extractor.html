@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>엑셀 데이터 추출기</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2em;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f1ff;
+        }
+
+        .upload-area.drag-over {
+            border-color: #764ba2;
+            background: #e8e9ff;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            font-size: 14px;
+            color: #999;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: #fafafa;
+        }
+
+        .file-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .file-section-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .file-info {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .copy-btn-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            display: none;
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        .copy-notification.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .no-files {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            font-size: 18px;
+        }
+
+        .files-container {
+            display: none;
+        }
+
+        .files-container.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 엑셀 데이터 추출기 (다중 파일)</h1>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">1번, 4번 엑셀 파일을 드래그하거나 클릭하여 선택하세요</div>
+            <div class="upload-subtext">.xlsx, .xls 파일 지원 | 여러 파일 동시 업로드 가능</div>
+            <input type="file" id="fileInput" accept=".xlsx, .xls" multiple>
+        </div>
+
+        <div class="files-container" id="filesContainer">
+            <div id="fileSections"></div>
+
+            <div class="copy-btn-container">
+                <button class="btn-success" id="copyAllBtn">📋 모든 데이터 클립보드에 복사</button>
+            </div>
+        </div>
+
+        <div class="no-files" id="noFiles">
+            파일을 업로드하면 여기에 데이터가 표시됩니다.
+        </div>
+    </div>
+
+    <div class="copy-notification" id="copyNotification">
+        ✅ 클립보드에 복사되었습니다!
+    </div>
+
+    <script>
+        let filesData = []; // 모든 파일의 데이터를 저장
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const filesContainer = document.getElementById('filesContainer');
+        const fileSections = document.getElementById('fileSections');
+        const copyAllBtn = document.getElementById('copyAllBtn');
+        const copyNotification = document.getElementById('copyNotification');
+        const noFiles = document.getElementById('noFiles');
+
+        // 파일 업로드 이벤트
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = Array.from(e.dataTransfer.files);
+            if (files.length > 0) {
+                handleFiles(files);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            if (files.length > 0) {
+                handleFiles(files);
+            }
+        });
+
+        // 파일들 처리
+        async function handleFiles(files) {
+            filesData = [];
+
+            for (const file of files) {
+                await processFile(file);
+            }
+
+            renderAllFiles();
+        }
+
+        // 개별 파일 처리
+        function processFile(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+
+                    // 첫 번째 시트 선택
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+
+                    // 데이터 파싱
+                    const allData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+                    if (allData.length > 0) {
+                        const headers = allData[0];
+
+                        // 파일 타입 자동 감지
+                        const hasNotificationAmount = headers.some(h => h === '통보대금');
+                        const fileType = hasNotificationAmount ? '1번' : '4번';
+
+                        let defaultSelectedColumns;
+                        if (hasNotificationAmount) {
+                            defaultSelectedColumns = ['종목명', '통보대금', '판매회사명', '통보일', '설정일'];
+                        } else {
+                            defaultSelectedColumns = ['종목명', '환매대금', '판매회사명', '대금 확정일', '대금확정일', '대금 지급일', '대금지급일'];
+                        }
+
+                        filesData.push({
+                            fileName: file.name,
+                            fileType: fileType,
+                            headers: headers,
+                            allData: allData,
+                            defaultColumns: defaultSelectedColumns
+                        });
+                    }
+
+                    resolve();
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // 모든 파일 렌더링
+        function renderAllFiles() {
+            if (filesData.length === 0) {
+                filesContainer.classList.remove('show');
+                noFiles.style.display = 'block';
+                return;
+            }
+
+            filesContainer.classList.add('show');
+            noFiles.style.display = 'none';
+            fileSections.innerHTML = '';
+
+            filesData.forEach((fileData, index) => {
+                const section = createFileSection(fileData, index);
+                fileSections.appendChild(section);
+            });
+        }
+
+        // 파일 섹션 생성
+        function createFileSection(fileData, index) {
+            const section = document.createElement('div');
+            section.className = 'file-section';
+
+            const { fileName, fileType, headers, allData, defaultColumns } = fileData;
+
+            // 금액 열 찾기
+            let amountColumnIndex = headers.findIndex(h => h === '환매대금');
+            if (amountColumnIndex === -1) {
+                amountColumnIndex = headers.findIndex(h => h === '통보대금');
+            }
+
+            // 종목명 열 찾기
+            const itemNameColumnIndex = headers.findIndex(h => h === '종목명');
+
+            // 선택된 열 인덱스 (기본 컬럼 순서대로)
+            const selectedIndices = [];
+            defaultColumns.forEach(colName => {
+                const idx = headers.findIndex(h => h === colName);
+                if (idx !== -1 && !selectedIndices.includes(idx)) {
+                    selectedIndices.push(idx);
+                }
+            });
+
+            // 데이터 필터링
+            let dataRows = allData.slice(1); // 헤더 제외
+
+            // 종목명이 비어있는 행 제외
+            if (itemNameColumnIndex !== -1) {
+                dataRows = dataRows.filter(row => {
+                    const itemName = row[itemNameColumnIndex];
+                    return itemName !== undefined && itemName !== null && itemName !== '';
+                });
+            }
+
+            // 10억 이상 필터링 및 정렬
+            if (amountColumnIndex !== -1) {
+                dataRows = dataRows.filter(row => {
+                    const amount = parseAmount(row[amountColumnIndex]);
+                    return amount >= 1000000000;
+                });
+
+                dataRows.sort((a, b) => {
+                    const amountA = parseAmount(a[amountColumnIndex]);
+                    const amountB = parseAmount(b[amountColumnIndex]);
+                    return amountB - amountA;
+                });
+            }
+
+            // 섹션 헤더
+            const header = document.createElement('div');
+            header.className = 'file-section-header';
+            header.innerHTML = `
+                <div class="file-section-title">${fileType} 파일: ${fileName}</div>
+                <div class="file-info">총 ${dataRows.length}행</div>
+            `;
+            section.appendChild(header);
+
+            // 통계
+            const stats = document.createElement('div');
+            stats.className = 'stats';
+            stats.innerHTML = `
+                <div class="stat-box">
+                    <div class="stat-label">선택된 열</div>
+                    <div class="stat-value">${selectedIndices.length}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">전체 행</div>
+                    <div class="stat-value">${dataRows.length}</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">전체 셀</div>
+                    <div class="stat-value">${selectedIndices.length * dataRows.length}</div>
+                </div>
+            `;
+            section.appendChild(stats);
+
+            // 테이블
+            const tableWrapper = document.createElement('div');
+            tableWrapper.className = 'table-wrapper';
+
+            let tableHTML = '<table><thead><tr>';
+            selectedIndices.forEach(idx => {
+                tableHTML += `<th>${headers[idx] || `열 ${idx + 1}`}</th>`;
+            });
+            tableHTML += '</tr></thead><tbody>';
+
+            // 최대 100행까지 미리보기
+            const previewRows = dataRows.slice(0, Math.min(100, dataRows.length));
+            previewRows.forEach(row => {
+                tableHTML += '<tr>';
+                selectedIndices.forEach(idx => {
+                    let cellValue = row[idx] !== undefined ? row[idx] : '';
+                    if (idx === amountColumnIndex && cellValue !== '') {
+                        cellValue = formatCurrency(cellValue);
+                    }
+                    tableHTML += `<td>${cellValue}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+
+            tableHTML += '</tbody></table>';
+            tableWrapper.innerHTML = tableHTML;
+            section.appendChild(tableWrapper);
+
+            return section;
+        }
+
+        // 모든 데이터 복사
+        copyAllBtn.addEventListener('click', () => {
+            if (filesData.length === 0) {
+                alert('파일을 먼저 업로드해주세요.');
+                return;
+            }
+
+            let tsvContent = '';
+
+            filesData.forEach((fileData, index) => {
+                const { headers, allData, defaultColumns } = fileData;
+
+                // 금액 열 찾기
+                let amountColumnIndex = headers.findIndex(h => h === '환매대금');
+                if (amountColumnIndex === -1) {
+                    amountColumnIndex = headers.findIndex(h => h === '통보대금');
+                }
+
+                // 종목명 열 찾기
+                const itemNameColumnIndex = headers.findIndex(h => h === '종목명');
+
+                // 선택된 열 인덱스
+                const selectedIndices = [];
+                defaultColumns.forEach(colName => {
+                    const idx = headers.findIndex(h => h === colName);
+                    if (idx !== -1 && !selectedIndices.includes(idx)) {
+                        selectedIndices.push(idx);
+                    }
+                });
+
+                // 데이터 필터링
+                let dataRows = allData.slice(1);
+
+                // 종목명이 비어있는 행 제외
+                if (itemNameColumnIndex !== -1) {
+                    dataRows = dataRows.filter(row => {
+                        const itemName = row[itemNameColumnIndex];
+                        return itemName !== undefined && itemName !== null && itemName !== '';
+                    });
+                }
+
+                // 10억 이상 필터링 및 정렬
+                if (amountColumnIndex !== -1) {
+                    dataRows = dataRows.filter(row => {
+                        const amount = parseAmount(row[amountColumnIndex]);
+                        return amount >= 1000000000;
+                    });
+
+                    dataRows.sort((a, b) => {
+                        const amountA = parseAmount(a[amountColumnIndex]);
+                        const amountB = parseAmount(b[amountColumnIndex]);
+                        return amountB - amountA;
+                    });
+                }
+
+                // 데이터 행 추가
+                dataRows.forEach(row => {
+                    const rowData = selectedIndices.map(idx => {
+                        let value = row[idx];
+                        if (idx === amountColumnIndex && value !== undefined && value !== '') {
+                            value = formatCurrency(value);
+                        }
+                        return value !== undefined ? value : '';
+                    });
+                    tsvContent += rowData.join('\t') + '\n';
+                });
+
+                // 파일 구분선 (마지막 파일 제외)
+                if (index < filesData.length - 1) {
+                    tsvContent += '\n';
+                }
+            });
+
+            // 클립보드에 복사
+            navigator.clipboard.writeText(tsvContent).then(() => {
+                showCopyNotification();
+            }).catch(err => {
+                console.error('복사 실패:', err);
+                alert('복사에 실패했습니다. 브라우저 권한을 확인해주세요.');
+            });
+        });
+
+        // 통화 값을 숫자로 파싱
+        function parseAmount(value) {
+            if (value === undefined || value === null || value === '') return 0;
+            const numStr = String(value).replace(/[,₩원\s]/g, '');
+            const num = parseFloat(numStr);
+            return isNaN(num) ? 0 : num;
+        }
+
+        // 숫자를 통화 형식으로 포맷 (억원 단위)
+        function formatCurrency(value) {
+            const num = parseAmount(value);
+            const inHundredMillion = num / 100000000;
+            const formatted = inHundredMillion.toLocaleString('ko-KR', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            });
+            return formatted + '억원';
+        }
+
+        // 복사 알림 표시
+        function showCopyNotification() {
+            copyNotification.classList.add('show');
+            setTimeout(() => {
+                copyNotification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
